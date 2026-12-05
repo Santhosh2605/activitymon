@@ -198,6 +198,7 @@ Enter these commands inside the Tinker prompt. Replace the name and email. Set a
 ```php
 $u = new App\Models\User;
 $u->name = 'Administrator';
+$u->username = 'admin';
 $u->email = 'admin@example.com';
 $u->role = 'administrator';
 $u->password = Illuminate\Support\Facades\Hash::make(readline('Password (at least 12 characters): '));
@@ -205,7 +206,7 @@ $u->save();
 exit
 ```
 
-Sign in later with this email and password. Administrators can then create other administrators and viewers and reset passwords in **Administration**. Passwords are stored as hashes. Share administrator-set passwords through a secure channel; this version does not force a password change or revoke existing sessions when a password is reset.
+Sign in later with this username and password. Email remains a required contact field, but is not used for login. Administrators can then create other administrators and viewers and reset passwords in **Administration**. Passwords are stored as hashes. Share administrator-set passwords through a secure channel; this version does not force a password change or revoke existing sessions when a password is reset.
 
 ## 10. Configure Apache (server administrator)
 
@@ -269,7 +270,7 @@ php artisan route:list
 
 If a PHP-FPM reload is required, ask the server administrator to run `sudo systemctl reload php8.3-fpm`.
 
-Open `https://netops.example.com`, sign in as the administrator, create a test activity, reschedule it, and mark it complete or cancelled. Confirm it appears in History. Create a viewer and verify that the viewer can see activities but cannot access Administration or modify data.
+Open `https://netops.example.com`, sign in as the administrator using the username, create a test activity, reschedule it, and mark it complete or cancelled. Confirm it appears in History. Create a viewer and verify that the viewer can see activities but cannot access Administration or modify data.
 
 After editing `.env`, rebuild the configuration cache with `php artisan config:cache`. Do not use `php artisan serve` as the production web server.
 
@@ -286,3 +287,17 @@ After editing `.env`, rebuild the configuration cache with `php artisan config:c
 - Completed and cancelled activities are moved transactionally from `activities` into `activity_history`. The separate Remove action permanently deletes an active activity.
 - The amber card counts starts in the next 5 rolling 24-hour periods, including those counted in the red 2-day card. Overdue starts are flagged in the list and excluded from both due cards.
 - Before production, add automated tests, monitoring, audit logs, a password-change and session-revocation workflow, and regular tested backups of both MySQL and the application key. Review access control and server hardening for your environment.
+
+## Upgrading an existing installation to username login
+
+Back up the database and application first. Deploy the updated files, including `2026_01_01_000002_add_username_to_users.php`. This is a separate additive migration for installations that already applied the earlier migrations. Temporarily use the migration MySQL account in `.env` as described in step 8, clear config, run `php artisan migrate --force` as the deployment user, restore runtime credentials and clear config again. Do not run `migrate:fresh`.
+
+Existing accounts get a null username and cannot sign in until assigned one. Before enabling this version, plan downtime and assign each existing account a unique username in Tinker using its current email (replace examples):
+
+```php
+$u = App\Models\User::where('email', 'admin@example.com')->firstOrFail();
+$u->username = 'admin';
+$u->save();
+```
+
+Repeat for other users, using unique usernames consisting of letters, numbers, dashes or underscores. Usernames are stored in a unique nullable column so upgrades can preserve existing users; new accounts require a username. Test administrator and viewer login before reopening access. This package has not been tested in a PHP environment.
