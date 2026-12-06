@@ -310,12 +310,4 @@ After editing `.env`, rebuild the configuration cache with `php artisan config:c
 
 Back up the database and application first. Deploy the updated files, including any pending migrations such as `2026_01_01_000002_add_username_to_users.php` and `2026_01_01_000003_add_remarks_to_activity_history.php`. These additive migrations update existing installations. Temporarily use the migration MySQL account in `.env` as described in step 8, clear config, run `php artisan migrate --force` as the deployment user, restore runtime credentials and clear config again. Do not run `migrate:fresh`.
 
-Existing accounts get a null username and cannot sign in until assigned one. Before enabling this version, plan downtime and assign each existing account a unique username in Tinker using its current email (replace examples):
-
-```php
-$u = App\Models\User::where('email', 'admin@example.com')->firstOrFail();
-$u->username = 'admin';
-$u->save();
-```
-
-Repeat for other users, using unique usernames consisting of letters, numbers, dashes or underscores. Usernames are stored in a unique nullable column so upgrades can preserve existing users; new accounts require a username. Test administrator and viewer login before reopening access. This package has not been tested in a PHP environment.
+Existing accounts receive a null username and cannot sign in until each is assigned a unique username. During planned maintenance, assign usernames to existing accounts in Tinker before reopening access; the Administration page does not currently edit usernames. Use letters, numbers, dashes or underscores. New accounts should be created as described in step 9. Verify administrator and viewer login before reopening access. This package has not been tested in a PHP environment.
