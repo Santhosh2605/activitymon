@@ -21,6 +21,12 @@
         .nav-label{overflow:hidden;text-overflow:ellipsis}
         main{flex:1;min-width:0}
         header{background:white;border-bottom:1px solid #e5eaf0;padding:18px 36px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+        .header-brand{display:flex;align-items:center;gap:10px;min-width:0}
+        .brand-mark{width:38px;height:38px;display:grid;place-items:center;flex:0 0 38px;border-radius:10px;background:#315fc4;color:white}
+        .brand-mark svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+        .brand-copy{display:grid;gap:2px}
+        .brand-copy strong{color:#203048;font-size:16px;line-height:1.1}
+        .brand-caption{color:#718096;font-size:10px;font-weight:700;letter-spacing:.09em}
         article{padding:34px;max-width:1500px;margin:auto}
         h1{font-size:25px;margin:0 0 8px}
         h2{font-size:17px}
@@ -82,6 +88,10 @@
             aside a{justify-content:center;padding:12px 8px}
             article{padding:20px 12px}
             header{padding:15px}
+            header{gap:8px}
+            .brand-mark{width:34px;height:34px;flex-basis:34px}
+            .brand-copy strong{font-size:14px}
+            .brand-caption{display:none}
             .cards{grid-template-columns:1fr}
             .grid{grid-template-columns:1fr}
             .full{grid-column:auto}
@@ -124,7 +134,13 @@
             </nav>
         </aside>
         <main>
-            <header><b>MAINTENANCE CONSOLE</b><div>{{ auth()->user()->name }} · {{ ucfirst(auth()->user()->role) }} <form class="inline" method="post" action="/logout">@csrf<button class="logout">Sign out</button></form></div></header>
+            <header>
+                <div class="header-brand" aria-label="NetOps Maintenance Console">
+                    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></svg></span>
+                    <span class="brand-copy"><strong>NetOps</strong><span class="brand-caption">MAINTENANCE CONSOLE</span></span>
+                </div>
+                <div>{{ auth()->user()->name }} · {{ ucfirst(auth()->user()->role) }} <form class="inline" method="post" action="/logout">@csrf<button class="logout">Sign out</button></form></div>
+            </header>
             <article>
                 @if(session('success'))<div class="alert">{{ session('success') }}</div>@endif
                 @if($errors->any())<div class="alert error"><strong>Please correct the following:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
