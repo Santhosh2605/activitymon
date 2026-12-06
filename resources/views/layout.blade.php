@@ -8,7 +8,7 @@
         *{box-sizing:border-box}
         body{margin:0;background:#f5f7fa;color:#203048;font:14px system-ui,sans-serif}
         .shell{display:flex;min-height:100vh}
-        aside{width:230px;background:#142237;color:#bdc9d8;padding:20px 12px;flex-shrink:0;transition:width .2s ease}
+        aside{position:sticky;top:0;align-self:flex-start;width:230px;height:100vh;overflow-y:auto;background:#142237;color:#bdc9d8;padding:20px 12px;flex-shrink:0;transition:width .2s ease}
         .sidebar-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:30px;padding:0 4px}
         aside h2{color:white;font-size:17px;margin:0;white-space:nowrap;overflow:hidden}
         .sidebar-toggle{width:36px;height:36px;display:grid;place-items:center;padding:0;background:#293c57;border:0;color:white;flex-shrink:0}
