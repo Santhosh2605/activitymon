@@ -29,6 +29,10 @@
     </div>
     <div class="scroll">
         <table>
+            <colgroup>
+                <col style="width:10%"><col style="width:9%"><col style="width:11%"><col style="width:11%">
+                <col style="width:18%"><col style="width:9%"><col style="width:11%"><col style="width:21%">
+            </colgroup>
             <thead>
                 <tr><th>ISP</th><th>Ticket no</th><th>Client</th><th>Location</th><th>Scheduled window</th><th>Downtime</th><th>Status</th><th>Actions</th></tr>
             </thead>
@@ -86,7 +90,9 @@
             </tbody>
         </table>
     </div>
-    <p>{{ $activities->links() }}</p>
+    @if($activities->hasPages())
+        <div class="pagination">{{ $activities->links() }}</div>
+    @endif
 </div>
 
 @if(!$history && auth()->user()->role === 'administrator')

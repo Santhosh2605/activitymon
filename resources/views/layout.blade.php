@@ -34,14 +34,14 @@
         .card small{display:block;margin-top:5px}
         .panel{background:white;border:1px solid #e3e8ef;border-radius:10px;margin-bottom:20px;padding:22px}
         .scroll{overflow:auto}
-        table{border-collapse:collapse;width:100%;white-space:nowrap}
-        th,td{text-align:left;border-bottom:1px solid #edf0f4;padding:12px;font-size:12px}
+        table{border-collapse:collapse;width:100%;table-layout:fixed;white-space:normal}
+        th,td{text-align:left;border-bottom:1px solid #edf0f4;padding:12px;font-size:12px;overflow-wrap:anywhere}
         th{color:#788697;text-transform:uppercase;font-size:10px;letter-spacing:.05em}
         a{color:#315fc4}
         button,.button{border:1px solid #d6dee8;background:white;color:#344255;border-radius:6px;padding:9px 12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
         button.primary,.button.primary{background:#315fc4;border-color:#315fc4;color:white}
         button.danger{color:#b42318}
-        .actions{display:flex;gap:5px}
+        .actions{display:flex;gap:5px;flex-wrap:wrap}
         .actions button,.actions a{padding:6px}
         .actions .icon-button{width:36px;height:36px;padding:8px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
         .icon-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -85,6 +85,9 @@
             .cards{grid-template-columns:1fr}
             .grid{grid-template-columns:1fr}
             .full{grid-column:auto}
+            table{min-width:780px;table-layout:auto;white-space:nowrap}
+            th,td{overflow-wrap:normal}
+            .actions{flex-wrap:nowrap}
             .shell.sidebar-expanded aside{width:230px}
             .shell.sidebar-expanded .sidebar-top{justify-content:space-between;padding:0 4px}
             .shell.sidebar-expanded aside h2,.shell.sidebar-expanded .nav-label{display:block}
