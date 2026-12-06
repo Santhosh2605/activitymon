@@ -20,7 +20,7 @@ This guide installs a fresh application on **Ubuntu Server 24.04 LTS** using Apa
 - [12. Cache configuration and verify](#12-cache-configuration-and-verify)
 - [Troubleshooting](#troubleshooting)
 - [Production considerations](#scope-and-production-considerations)
-- [Upgrade existing installations](#upgrading-an-existing-installation-to-username-login)
+- [Upgrade existing installations](#upgrading-an-existing-installation)
 
 ## 1. Prepare the server (server administrator)
 
@@ -302,13 +302,13 @@ After editing `.env`, rebuild the configuration cache with `php artisan config:c
 ## Scope and production considerations
 
 - Administrators can create and manage activities and users; viewers have read-only home, history and detail access. Activity detail is a separate page; edit and reschedule share a dialog.
-- Completed and cancelled activities are moved transactionally from `activities` into `activity_history`. The separate Remove action permanently deletes an active activity.
+- Completed and cancelled activities are moved transactionally from `activities` into `activity_history`, with required remarks recorded and shown on the history detail page. The separate Remove action permanently deletes an active activity.
 - The amber card counts starts in the next 5 rolling 24-hour periods, including those counted in the red 2-day card. Overdue starts are flagged in the list and excluded from both due cards.
 - Before production, add automated tests, monitoring, audit logs, a password-change and session-revocation workflow, and regular tested backups of both MySQL and the application key. Review access control and server hardening for your environment.
 
-## Upgrading an existing installation to username login
+## Upgrading an existing installation
 
-Back up the database and application first. Deploy the updated files, including `2026_01_01_000002_add_username_to_users.php`. This is a separate additive migration for installations that already applied the earlier migrations. Temporarily use the migration MySQL account in `.env` as described in step 8, clear config, run `php artisan migrate --force` as the deployment user, restore runtime credentials and clear config again. Do not run `migrate:fresh`.
+Back up the database and application first. Deploy the updated files, including any pending migrations such as `2026_01_01_000002_add_username_to_users.php` and `2026_01_01_000003_add_remarks_to_activity_history.php`. These additive migrations update existing installations. Temporarily use the migration MySQL account in `.env` as described in step 8, clear config, run `php artisan migrate --force` as the deployment user, restore runtime credentials and clear config again. Do not run `migrate:fresh`.
 
 Existing accounts get a null username and cannot sign in until assigned one. Before enabling this version, plan downtime and assign each existing account a unique username in Tinker using its current email (replace examples):
 

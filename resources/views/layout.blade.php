@@ -43,6 +43,11 @@
         button.danger{color:#b42318}
         .actions{display:flex;gap:5px}
         .actions button,.actions a{padding:6px}
+        .actions .icon-button{width:36px;height:36px;padding:8px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+        .icon-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+        .icon-button.complete-icon{color:#16804a}
+        .icon-button.cancel-icon,.icon-button.danger-icon{color:#b42318}
+        .actions form{display:inline-flex}
         .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
         label{display:block;font-size:12px;font-weight:650;color:#536174;margin-bottom:6px}
         input,select,textarea{width:100%;border:1px solid #d7dfe8;border-radius:6px;padding:10px;font:inherit}
