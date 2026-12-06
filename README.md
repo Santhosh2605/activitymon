@@ -18,6 +18,7 @@ This guide installs a fresh application on **Ubuntu Server 24.04 LTS** using Apa
 - [10. Configure Apache](#10-configure-apache-server-administrator)
 - [11. Enable HTTPS](#11-enable-https-server-administrator)
 - [12. Cache configuration and verify](#12-cache-configuration-and-verify)
+- [Back up and restore](#backup-and-restore)
 - [Troubleshooting](#troubleshooting)
 - [Production considerations](#scope-and-production-considerations)
 - [Upgrade existing installations](#upgrading-an-existing-installation)
@@ -291,6 +292,61 @@ If a PHP-FPM reload is required, ask the server administrator to run `sudo syste
 Open `https://netops.example.com`, sign in as the administrator using the username, create a test activity, reschedule it, and mark it complete or cancelled. Confirm it appears in History. Create a viewer and verify that the viewer can see activities but cannot access Administration or modify data.
 
 After editing `.env`, rebuild the configuration cache with `php artisan config:cache`. Do not use `php artisan serve` as the production web server.
+
+## Back up and restore
+
+Run these commands as the deployment user (`netops`). Keep the SQL dump and application archive from the same backup ID so the database and code match. The archive includes `.env` and `APP_KEY`; keep the backup directory private and copy backups to encrypted off-server storage.
+
+### Create a backup
+
+For a consistent backup, put the site into maintenance mode first. If the application is already unavailable, skip `php artisan down`. Bring it back online with `php artisan up` after the backup, even if a backup command fails.
+
+```bash
+cd /home/netops/activitymon
+mkdir -p /home/netops/backups
+chmod 700 /home/netops/backups
+php artisan down
+BACKUP_ID="$(date +%F_%H%M%S)"
+mysqldump --single-transaction --quick --no-tablespaces -u netops -p netops > "/home/netops/backups/netops-${BACKUP_ID}.sql"
+tar -czf "/home/netops/backups/activitymon-${BACKUP_ID}.tar.gz" -C /home/netops activitymon
+chmod 600 "/home/netops/backups/netops-${BACKUP_ID}.sql" "/home/netops/backups/activitymon-${BACKUP_ID}.tar.gz"
+sha256sum "/home/netops/backups/netops-${BACKUP_ID}.sql" "/home/netops/backups/activitymon-${BACKUP_ID}.tar.gz" > "/home/netops/backups/SHA256SUMS-${BACKUP_ID}"
+php artisan up
+```
+
+Enter the MySQL password at the prompt; do not put it in the command. If the migration account is locked, the database administrator must unlock it before restore. Test backups regularly by restoring them to a staging server.
+
+### Restore a backup
+
+**Restoring the SQL dump replaces the tables in the `netops` database.** First make a separate backup of the current database and application. Choose the matching backup ID from the filenames below; do not use `migrate:fresh`.
+
+```bash
+cd /home/netops/activitymon
+BACKUP_ID="YYYY-MM-DD_HHMMSS"
+RESTORE_ID="$(date +%F_%H%M%S)"
+APP_ARCHIVE="/home/netops/backups/activitymon-${BACKUP_ID}.tar.gz"
+SQL_DUMP="/home/netops/backups/netops-${BACKUP_ID}.sql"
+php artisan down
+tar -tzf "$APP_ARCHIVE" > /dev/null
+mkdir -m 700 "/home/netops/restore-${RESTORE_ID}"
+tar -xzf "$APP_ARCHIVE" -C "/home/netops/restore-${RESTORE_ID}"
+mv /home/netops/activitymon "/home/netops/activitymon-before-restore-${RESTORE_ID}"
+mv "/home/netops/restore-${RESTORE_ID}/activitymon" /home/netops/activitymon
+rmdir "/home/netops/restore-${RESTORE_ID}"
+mysql -u netops_migrate -p netops < "$SQL_DUMP"
+php artisan config:clear
+```
+
+The old application folder is kept as `activitymon-before-restore-<timestamp>` until the restored site is verified. The server administrator must reapply the Apache permissions from step 8 after restoring:
+
+```bash
+sudo chown netops:www-data /home/netops/activitymon/.env
+sudo chmod 640 /home/netops/activitymon/.env
+sudo chown -R netops:www-data /home/netops/activitymon/storage /home/netops/activitymon/bootstrap/cache
+sudo chmod -R u=rwX,g=rwX,o= /home/netops/activitymon/storage /home/netops/activitymon/bootstrap/cache
+```
+
+Then, as `netops`, run `php artisan up`, verify the site and sign-in, and rebuild configuration with `php artisan config:cache`. Keep the previous application folder and current safety backup until verification is complete.
 
 ## Troubleshooting
 
