@@ -4,6 +4,24 @@ This guide installs a fresh application on **Ubuntu Server 24.04 LTS** using Apa
 
 > **Important:** This package is an overlay, not a complete Laravel installation. Composer downloads the Laravel framework and its dependencies. The package has not been tested in this environment: validate it on a staging server before using it in production. If you previously installed the earlier version of this project, the bundled migration is for a fresh database only. Do not run `migrate:fresh` on an existing database; a separate data-preserving upgrade migration is needed.
 
+## Contents
+
+- [1. Prepare the server](#1-prepare-the-server-server-administrator)
+- [2. Install Composer](#2-install-composer-server-administrator)
+- [3. Create the MySQL database](#3-create-the-mysql-database-database-administrator)
+- [4. Create a deployment login](#4-create-a-dedicated-deployment-login-server-administrator)
+- [5. Clone the application overlay](#5-clone-the-application-overlay-deployment-user)
+- [6. Create the Laravel application](#6-create-laravel-in-the-application-folder-deployment-user)
+- [7. Configure the environment](#7-configure-env-deployment-user)
+- [8. Create tables and set permissions](#8-create-tables-and-set-permissions)
+- [9. Create the first administrator](#9-create-the-first-administrator-deployment-user)
+- [10. Configure Apache](#10-configure-apache-server-administrator)
+- [11. Enable HTTPS](#11-enable-https-server-administrator)
+- [12. Cache configuration and verify](#12-cache-configuration-and-verify)
+- [Troubleshooting](#troubleshooting)
+- [Production considerations](#scope-and-production-considerations)
+- [Upgrade existing installations](#upgrading-an-existing-installation-to-username-login)
+
 ## 1. Prepare the server (server administrator)
 
 Point your domain's DNS A record to the server's public IP address. If behind a firewall or cloud security group, permit SSH (22), HTTP (80) and HTTPS (443). Use a real domain for HTTPS; `netops.example.com` below is only an example.
