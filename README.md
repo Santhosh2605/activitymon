@@ -103,7 +103,7 @@ Log in as `netops` and clone the repository into a separate source folder. Subst
 
 ```bash
 cd /home/netops
-git clone https://github.com/YOUR-ORGANIZATION/YOUR-REPOSITORY.git netops-source
+git clone https://github.com/Santhosh2605/activitymon.git netops-source
 ls -la /home/netops/netops-source
 ```
 
